@@ -64,6 +64,15 @@ def create_app(test_config=None):
 
         if not name or not email or len(password) < 6:
             return jsonify({"error": "Name, valid email, and password (min 6 chars) are required"}), 400
+        if not any(c.isupper() for c in password):
+            return jsonify({"error": "Password must contain at least one capital letter"}), 400
+        if not any(not c.isalnum() for c in password):
+            return jsonify({"error": "Password must contain at least one special character"}), 400
+        for i in range(len(password) - 2):
+            if password[i].isdigit() and password[i + 1].isdigit() and password[i + 2].isdigit():
+                d1, d2, d3 = int(password[i]), int(password[i + 1]), int(password[i + 2])
+                if (d2 - d1 == 1 and d3 - d2 == 1) or (d1 - d2 == 1 and d2 - d3 == 1):
+                    return jsonify({"error": "Password must not contain continuous numbers (e.g. 123 or 321)"}), 400
         if User.query.filter_by(email=email).first():
             return jsonify({"error": "Email already registered"}), 409
 

@@ -10,9 +10,29 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const validatePassword = (pwd) => {
+    if (pwd.length < 6) return 'Password must be at least 6 characters.';
+    if (!/[A-Z]/.test(pwd)) return 'Password must contain at least one capital letter.';
+    if (!/[^A-Za-z0-9]/.test(pwd)) return 'Password must contain at least one special character.';
+    for (let i = 0; i < pwd.length - 2; i++) {
+      if (/\d/.test(pwd[i]) && /\d/.test(pwd[i + 1]) && /\d/.test(pwd[i + 2])) {
+        const d1 = Number(pwd[i]), d2 = Number(pwd[i + 1]), d3 = Number(pwd[i + 2]);
+        if ((d2 - d1 === 1 && d3 - d2 === 1) || (d1 - d2 === 1 && d2 - d3 === 1)) {
+          return 'Password must not contain continuous numbers (e.g. 123 or 321).';
+        }
+      }
+    }
+    return '';
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    const pwdError = validatePassword(form.password);
+    if (pwdError) {
+      setError(pwdError);
+      return;
+    }
     setLoading(true);
     try {
       const user = await register(form);
@@ -114,10 +134,13 @@ export default function RegisterPage() {
                 minLength={6}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="Min 6 characters"
+                placeholder="Min 6 chars, 1 capital, 1 special char"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lavender-200 focus:outline-none focus:ring-2 focus:ring-lavender-400 text-sm"
               />
             </div>
+            <p className="text-xs text-civic-subtext mt-1">
+              Must include 1 capital letter, 1 special character, and no continuous numbers (e.g. 123).
+            </p>
           </div>
 
           <button
