@@ -92,6 +92,19 @@ export default function RegisterPage() {
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-civic-text mb-1">Account Type</label>
+            <select
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              className="w-full px-4 py-2.5 rounded-xl border border-lavender-200 focus:outline-none focus:ring-2 focus:ring-lavender-400 text-sm bg-white"
+            >
+              <option value="citizen">Citizen (Report &amp; Track Issues)</option>
+              <option value="authority">Authority (Manage &amp; Resolve Issues)</option>
+              <option value="admin">Admin (Analytics &amp; System Management)</option>
+            </select>
+          </div>
+
+          <div>
             <label className="block text-sm font-medium text-civic-text mb-1">Password</label>
             <div className="relative">
               <Lock className="w-4 h-4 text-civic-subtext absolute left-3.5 top-3.5" />
